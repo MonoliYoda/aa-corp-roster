@@ -1,0 +1,36 @@
+<div class="modal fade" id="mailConfirm" role="dialog" aria-labelledby="mailConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header" id="mailDialogTitle"></div>
+            <div class="modal-body">
+                <form>
+                    <div class="form-group">
+                        <label for="mailSender">From:</label>
+                        <input type="text" class="form-control" id="mailDialogSender" value="{{corproster.token.character_name}}" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="mailTitle">Title:</label>
+                        <input type="text" class="form-control" id="mailTitle" value="Notification">
+                    </div>
+                    <div class="form-group">
+                        <label for="mailBody">Message:</label>
+                        <textarea class="form-control" id="mailBody" rows="3">Greetings,
+
+If you are receiving this mail it is because you are a member of DVC and we either dont know who you are, or you have been inactive for a period of time.
+                            
+If you are an alt, reply with who your main is.
+                            
+If you were inactive but aren't any more, reply that you are not inactive.
+                            
+If you are a main, and received this because you are new in corp and we dont know you yet, send me a mail and say so! Welcome!
+                            
+If you are reading this and you have been kicked from corp: Welcome Back! Feel free to apply again and we will get you right back in.
+                            
+Thanks</textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-danger" id="mailConfirmButton" data-dismiss="modal">SEND!</button></div>
+        </div>
+    </div>
+</div>

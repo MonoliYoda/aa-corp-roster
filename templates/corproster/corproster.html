@@ -1,0 +1,170 @@
+{% extends 'corproster/base.html' %}
+{% load i18n %}
+{% load humanize %}
+{% load static %}
+
+{% block member_data %}
+    {% if corpstats %}
+        <div class="row">
+            <div class="col-lg-12 text-center">
+                <table class="table">
+                    <tr>
+                        <td class="text-center col-lg-6{% if corpstats.corp.alliance %}{% else %}col-lg-offset-3{% endif %}">
+                                <img class="ra-avatar" src="{{ corpstats.corp.logo_url_64 }}" alt="{{ corpstats.corp.corporation_name }}">
+                            </td>
+                        {% if corpstats.corp.alliance %}
+                            <td class="text-center col-lg-6">
+                                <img class="ra-avatar" src="{{ corpstats.corp.alliance.logo_url_64 }}" alt="{{ corpstats.corp.alliance.alliance_name }}">
+                            </td>
+                        {% endif %}
+                    </tr>
+                    <tr>
+                        <td class="text-center"><h4>{{ corpstats.corp.corporation_name }}</h4></td>
+                        {% if corpstats.corp.alliance %}
+                            <td class="text-center"><h4>{{ corpstats.corp.alliance.alliance_name }}</h4></td>
+                        {% endif %}
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <ul class="nav nav-pills pull-left">
+                            <li class="active"><a href="#mains" data-toggle="pill">Mains</a></li>
+{#                            <li class="active"><a href="#mains" data-toggle="pill">{% translate 'Mains' %} ({{ total_mains }})</a></li>#}
+{#                            <li><a href="#members" data-toggle="pill">{% translate 'Members' %} ({{ corpstats.member_count }})</a></li>#}
+{#                            <li><a href="#unregistered" data-toggle="pill">{% translate 'Unregistered' %} ({{ unregistered.count }})</a></li>#}
+                        </ul>
+                        <div class="pull-right hidden-xs">
+                            {% translate "Last update:" %} {{ corproster.last_update|naturaltime }}&nbsp;
+                            <a class="btn btn-success" type="button" href="{% url 'corproster:update' corpstats.corp.corporation_id %}" title="Update Now">
+                                <span class="glyphicon glyphicon-refresh"></span>
+                            </a>
+                        </div>
+                        <div class="clearfix"></div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="tab-content">
+                            <div class="tab-pane fade in active" id="mains">
+                                {% if mains %}
+                                <div class="table-responsive">
+                                    <table class="table table-hover" id="table-mains">
+                                        <thead>
+                                            <tr>
+                                                <th style="min-width: 7em;" class="table-main-name">Main Name</th>
+                                                <th class="table-main-alts">Alts</th>
+                                                <th class="table-main-incorp"><img style="height: 1.5em; max-width: 1.5em;" src="{{ corpstats.corp.logo_url_64 }}" alt="{{ corpstats.corp.corporation_name }}"></th>
+                                                <th class="table-main-joined">Joined</th>
+                                                <th class="table-main-eve">EVE</th>
+                                                <th class="table-main-pf">Pathfinder</th>
+                                                <th class="table-main-mumble">Mumble</th>
+                                                <th class="table-main-rank search-sort">Rank<div></div></th>
+                                                <th class="table-main-notified">Mailed</th>
+                                                <th class="table-main-circumstance">Circumstance</th>
+                                                <th class="table-main-notes">Notes</th>
+                                                <th class="table-main-edit"></th>
+                                            </tr>
+                                        </thead>
+                                        <tfoot>
+                                            <tr>
+                                                <th>Main Name</th>
+                                                <th>Has alts</th>
+                                                <th>In corp</th>
+                                                <th>Joined corp</th>
+                                                <th>Last login</th>
+                                                <th>Last on PF</th>
+                                                <th>Last on Mumble</th>
+                                                <th class="search-sort">Rank</th>
+                                                <th>Mailed</th>
+                                                <th>Circumstance</th>
+                                                <th>Notes</th>
+                                                <th></th>
+                                            </tr>
+                                        </tfoot>
+                                        <tbody>
+                                            {% for main in mains %}
+                                                <tr>
+                                                    <td data-sort="{{ main.main.eve_char }}" style="display: flex; align-items: center; justify-content: start;width:5vw;">
+                                                        <img src="{{ main.main.eve_char.portrait_url_32 }}" class="img-circle" alt="{{ main.main.eve_char }}">
+                                                        <p style="margin-left: 1em;">{{ main.main.eve_char }}</p>
+                                                    </td>
+                                                    <td>
+                                                        {% if main.alts.all  %}
+                                                            <button type="button" class="btn btn-primary btn-sm btn-open-alts-modal" data-content="{% for alt in main.alts.all %} {{ alt.character_name }}|{% endfor %}" data-title="{{ main.main.eve_char }}" data-toggle="modal" data-target="#altsmodal">Show ({{ main.alts.all|length }})</button>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        {% if main.main.in_corp %}
+                                                            <i class="fas fa-check-square text-success"></i>
+                                                        {% else %}
+                                                            <i class="fas fa-window-close text-danger"></i>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td data-sort="{{ main.main.joined_corp|date:'c' }}" title="Joined corp">
+                                                        {{ main.main.joined_corp|naturaltime }}
+                                                    </td>
+                                                    <td data-sort="{{ main.main.last_login|date:'c' }}" title="Last login in game">
+                                                        {{ main.main.last_login|naturaltime }}
+                                                    </td>
+                                                    <td data-sort="{{ main.main.last_on_pathfinder|date:'c' }}" title="Last on pathfinder">
+                                                        {% if main.main.last_on_pathfinder %}
+                                                            {{ main.main.last_on_pathfinder|naturaltime }}
+                                                        {% endif %}
+                                                    </td>
+                                                    <td data-sort="{{ main.main.last_on_mumble|date:'c' }}" title="Last on mumble">
+                                                        {% if main.main.last_on_mumble %}
+                                                            {{ main.main.last_on_mumble|naturaltime }}
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        {% if main.main.rank %}
+                                                            {{ main.main.rank }}
+                                                        {% else %}
+                                                            -
+                                                        {% endif %}
+                                                    </td>
+                                                    <td class="cell-notified">
+                                                        {% if main.main.notified == True %}
+                                                            <i class="fas fa-check-circle text-danger" title="{{ main.main.notified_date }}"></i>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        {{ main.main.circumstance }}
+                                                    </td>
+                                                    <td>
+                                                        {{ main.main.notes|linebreaks }}
+                                                    </td>
+                                                    <td>
+                                                        <a class="btn btn-primary btn-sm" type="button" href="{% url 'corproster:corproster_member_edit' main.main.pk %}">Edit</a>
+                                                        <button type="button" class="btn btn-danger btn-sm btn-mail-dialog-modal" data-character="{{ main.main.eve_char }}" data-id="{{main.main.id}}" data-toggle="modal" data-target="#mailConfirm">MAIL</button>
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% include "corproster/modals/alts_display_modal.html" %}
+                    {% include "corproster/modals/send_mail_modal.html" %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+{% block extra_javascript %}
+    {% include 'bundles/datatables-js.html' %}
+    <script src="{% static 'bootoast.min.js' %}"></script>
+    <script src="{% static 'corproster.js' %}"></script>
+{% endblock %}
+{% block extra_css %}
+    {% include 'bundles/datatables-css.html' %}
+    <link rel="stylesheet" href="{% static 'bootoast.min.css' %}">
+{% endblock %}
+{% block extra_script %}
+    
+{% endblock %}
